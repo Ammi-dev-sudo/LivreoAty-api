@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Historique | LivreoAty</title>
+    <link rel="stylesheet" th:href="@{/livraison.css}" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside th:replace="~{livraison/fragments :: sidebar('history')}"></aside>
+      <main class="content">
+        <header class="topbar">
+          <div>
+            <div class="eyebrow">Traçabilité</div>
+            <h1>Historique des actions</h1>
+            <p class="subtitle">
+              Chaque événement important de la plateforme, au même endroit.
+            </p>
+          </div>
+        </header>
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Journal d'activité</h2>
+            <div class="filters" style="margin: 0">
+              <select>
+                <option>Toutes les actions</option>
+                <option>Commandes</option>
+                <option>Affectations</option>
+                <option>Incidents</option></select
+              ><input type="date" value="2026-09-04" />
+            </div>
+          </div>
+          <div class="timeline">
+            <div class="step" th:each="ev, evStat : ${events}">
+              <div>
+                <div class="dot"></div>
+                <div class="dotline" th:if="${!evStat.last}"></div>
+              </div>
+              <div class="step-body">
+                <strong
+                  th:text="${ev.toStatus() + ' · ' + ev.order().number()}">Commande livrée · CMD-84F2A1</strong>
+                <p th:text="${ev.comment() + ' · ' + #temporals.format(ev.happenedAt(), 'HH:mm')}">
+                  Alex Dubois a enregistré la preuve de livraison pour Maison
+                  &amp; Co · 09:38
+                </p>
+              </div>
+              <span class="badge green"
+                th:if="${ev.toStatus().name() == 'LIVREE'}">Succès</span>
+              <span class="badge orange"
+                th:if="${ev.toStatus().name() == 'ASSIGNEE'}">Affectation</span>
+              <span class="badge blue"
+                th:if="${ev.toStatus().name() == 'CREEE'}">Création</span>
+            </div>
+            <div class="step" th:if="${events.empty}">
+              <div><div class="dot"></div></div>
+              <div class="step-body">
+                <strong>Aucune activité</strong>
+                <p>Nouveau événement dans le journal d'activité.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

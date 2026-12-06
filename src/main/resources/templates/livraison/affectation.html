@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Affectation | LivreoAty</title>
+    <link rel="stylesheet" th:href="@{/livraison.css}" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside
+        th:replace="~{livraison/fragments :: sidebar('assignment')}"
+      ></aside>
+      <main class="content">
+        <header class="topbar">
+          <div>
+            <div class="eyebrow">Dispatch</div>
+            <h1>Affectation</h1>
+            <p class="subtitle">
+              Choisissez le livreur pour chaque commande en attente, selon la
+              zone, la capacité et la priorité.
+            </p>
+          </div>
+        </header>
+
+        <div
+          th:if="${flashSuccess}"
+          class="callout"
+          style="background: #e7f7ec; border-color: #b6e3c5; margin-bottom: 16px"
+        >
+          <strong th:text="${flashSuccess}">Commande affectée.</strong>
+        </div>
+        <div
+          th:if="${flashError}"
+          class="callout"
+          style="background: #fdecea; border-color: #f5c2bd; margin-bottom: 16px"
+        >
+          <strong th:text="${flashError}">Erreur.</strong>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Commandes à affecter</h2>
+            <span
+              class="badge orange"
+              th:text="|${orders.size()} en attente|"
+              >0 en attente</span
+            >
+          </div>
+          <div class="list" th:if="${not #lists.isEmpty(orders)}">
+            <div class="list-item" th:each="o : ${orders}">
+              <span class="avatar" th:text="${o.number()}">#</span>
+              <div class="grow">
+                <strong
+                  th:text="${o.objet() != null and !o.objet().isEmpty() ? o.objet() : o.number()}"
+                  >Objet</strong
+                ><small
+                  th:text="|${o.pickupAddress()} → ${o.deliveryAddress()} · ${o.weight()} kg|"
+                  >Trajet</small
+                >
+              </div>
+              <span class="badge" th:text="${o.status()}">STATUT</span>
+              <form
+                th:action="@{/livraison/affectation/{id}/assign(id=${o.id()})}"
+                method="post"
+                style="display: flex; gap: 8px; align-items: center"
+              >
+                <select name="delivererId" required>
+                  <option value="">Choisir un livreur…</option>
+                  <option
+                    th:each="d : ${deliverers}"
+                    th:value="${d.id()}"
+                    th:text="|${d.fullName()} · ${d.vehicle()} · ${d.status()}|"
+                  >
+                    Livreur
+                  </option>
+                </select>
+                <button class="btn" type="submit">Affecter</button>
+              </form>
+            </div>
+          </div>
+          <p class="muted" th:if="${#lists.isEmpty(orders)}">
+            Aucune commande en attente d'affectation.
+          </p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Règles de scoring</h2>
+          </div>
+          <div class="grid-3">
+            <div>
+              <strong>Distance</strong>
+              <p class="muted">Livreur le plus proche de l'enlèvement.</p>
+            </div>
+            <div>
+              <strong>Capacité</strong>
+              <p class="muted">Poids et volume compatibles avec le véhicule.</p>
+            </div>
+            <div>
+              <strong>Priorité</strong>
+              <p class="muted">
+                Les commandes urgentes sont traitées en premier.
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

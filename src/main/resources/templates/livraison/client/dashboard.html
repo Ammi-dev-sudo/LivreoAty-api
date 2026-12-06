@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Espace client | LivreoAty</title>
+    <link rel="stylesheet" th:href="@{/livraison.css}" />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+  </head>
+  <body>
+    <div class="shell">
+      <aside th:replace="~{livraison/app-fragments :: appSidebar('dashboard')}"></aside>
+      <main class="content">
+        <header class="topbar">
+          <div>
+            <div class="eyebrow">Espace expéditeur</div>
+            <h1>
+              Bonjour
+              <span th:text="${currentUser != null ? currentUser.firstName() : 'Client'}">Alex</span>.
+            </h1>
+            <p class="subtitle">
+              Envoyez un colis, suivez vos expéditions et retrouvez l'historique
+              de vos commandes.
+            </p>
+          </div>
+          <a class="btn" th:href="@{/app/client#nouvelle}">+ Envoyer un colis</a>
+        </header>
+        <div class="alert success" th:if="${param.created}">
+          Votre demande de livraison a été envoyée à l'entreprise.
+        </div>
+        <div class="alert error" th:if="${error}">
+          <span th:text="${error}">Erreur</span>
+        </div>
+        <section class="metrics">
+          <div class="metric">
+            <div class="metric-label">Commandes totales</div>
+            <div class="metric-value" th:text="${orders.size()}">12</div>
+            <div class="metric-note">Toutes confondues</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Livrées</div>
+            <div class="metric-value" th:text="${delivered}">8</div>
+            <div class="metric-note">Livraisons réussies</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Total dépensé</div>
+            <div class="metric-value" th:text="${#numbers.formatDecimal(spent, 0, 'COMMA', 0, 'POINT')}">120000</div>
+            <div class="metric-note">En Ariary</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">En cours</div>
+            <div class="metric-value"
+              th:text="${orders.size() - delivered}">4</div>
+            <div class="metric-note">En attente ou en transit</div>
+          </div>
+        </section>
+
+        <section class="panel" id="nouvelle">
+          <div class="panel-head">
+            <h2>Envoyer un colis</h2>
+            <p class="subtitle">Renseignez les informations de votre demande.</p>
+          </div>
+          <form method="post" th:action="@{/app/client/commandes}" class="form-grid">
+            <label>Objet à livrer<input name="objet" type="text" placeholder="Ex. documents, colis fragile…" required /></label>
+            <label>Point de départ<select name="pickupAddress" id="pickupAddress" required>
+              <option value="" disabled selected>Choisir un point…</option>
+              <option th:each="p : ${points}" th:value="${p.address()}"
+                th:attr="data-lat=${p.lat()}, data-lng=${p.lng()}" th:text="${p.label()}">Analakely</option>
+            </select></label>
+            <label>Point de livraison<select name="deliveryAddress" id="deliveryAddress" required>
+              <option value="" disabled selected>Choisir un point…</option>
+              <option th:each="p : ${points}" th:value="${p.address()}"
+                th:attr="data-lat=${p.lat()}, data-lng=${p.lng()}" th:text="${p.label()}">Analakely</option>
+            </select></label>
+            <label>Distance estimée<output id="distanceInfo" style="font-weight:600">—</output></label>
+            <input type="hidden" name="pickupLat" />
+            <input type="hidden" name="pickupLng" />
+            <input type="hidden" name="deliveryLat" />
+            <input type="hidden" name="deliveryLng" />
+            <label>Bénéficiaire<input name="receiver" type="text" placeholder="Nom du destinataire" required /></label>
+            <label>Date<input name="date" type="date" required
+              th:min="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}"
+              th:value="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}" /></label>
+            <label>Heure d'enlèvement<input name="time" type="time" required /></label>
+            <label>Poids (kg)<input name="weight" type="number" step="0.1" min="0.1" required /></label>
+            <label>Quantité<input name="quantity" type="number" min="1" value="1" /></label>
+            <label>Colis fragile<input name="fragile" type="checkbox" value="true" /></label>
+            <label>Entreprise qui remettra le colis<select name="companyId" required>
+              <option value="" disabled selected>Choisir…</option>
+              <option th:each="c : ${companies}" th:value="${c.id()}"
+                th:text="${c.company()}">Maison & Co</option>
+            </select></label>
+            <label>Priorité<select name="priority">
+              <option value="NORMALE">Normale</option>
+              <option value="URGENTE">Urgente</option>
+              <option value="FAIBLE">Faible</option>
+            </select></label>
+            <button class="btn" type="submit" style="align-self: end">Envoyer la demande <span>→</span></button>
+          </form>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Mes commandes</h2>
+            <a th:href="@{/app/client}" style="display:none"></a>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>N°</th>
+                <th>Objet</th>
+                <th>Entreprise</th>
+                <th>Date / heure</th>
+                <th>Statut</th>
+                <th>Prix</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="o : ${orders}">
+                <td class="order-id" th:text="${o.number()}">CMD-84F2A1</td>
+                <td th:text="${o.objet() != null ? o.objet() : '-'}">Colis</td>
+                <td th:text="${o.entreprise() != null ? o.entreprise() : '-'}">Maison & Co</td>
+                <td th:text="${o.pickupDateTime() != null ? #temporals.format(o.pickupDateTime(), 'dd/MM/yyyy HH:mm') : '-'}">05/09/2026 09:00</td>
+                <td><span class="badge blue" th:text="${o.status()}">EN ATTENTE</span></td>
+                <td class="amount" th:text="${#numbers.formatDecimal(o.price(), 0, 'COMMA', 0, 'POINT') + ' Ariary'}">12 000 Ariary</td>
+                <td>
+                  <a class="btn light" th:href="@{/app/client/suivi/{id}(id=${o.id()})}">Suivre</a>
+                  <form th:if="${o.status().name() == 'EN_ATTENTE' or o.status().name() == 'CONFIRMEE'}"
+                    th:action="@{/app/client/commandes/{id}/annuler(id=${o.id()})}" method="post" style="display:inline">
+                    <button class="btn light" type="submit" style="color:#c0392b">Annuler</button>
+                  </form>
+                </td>
+              </tr>
+              <tr th:if="${orders.empty}">
+                <td colspan="7" class="empty">Aucune commande pour le moment.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+    <script>
+      (function () {
+        var form = document.querySelector('form[action$="/app/client/commandes"]');
+        if (!form) return;
+        var ROAD_FACTOR = 1.3;
+        var map = {
+          pickupAddress: ["pickupLat", "pickupLng"],
+          deliveryAddress: ["deliveryLat", "deliveryLng"]
+        };
+        var info = document.getElementById("distanceInfo");
+
+        function optionOf(name) {
+          var select = form.querySelector('[name="' + name + '"]');
+          return select ? select.options[select.selectedIndex] : null;
+        }
+
+        function coords(name) {
+          var option = optionOf(name);
+          if (!option || !option.dataset.lat) return null;
+          return [parseFloat(option.dataset.lat), parseFloat(option.dataset.lng)];
+        }
+
+        function haversine(a, b) {
+          var R = 6371, rad = Math.PI / 180;
+          var dLat = (b[0] - a[0]) * rad, dLng = (b[1] - a[1]) * rad;
+          var s = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(a[0] * rad) * Math.cos(b[0] * rad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+          return 2 * R * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
+        }
+
+        function sync() {
+          Object.keys(map).forEach(function (name) {
+            var point = coords(name);
+            var target = map[name];
+            form.querySelector('[name="' + target[0] + '"]').value = point ? point[0] : "";
+            form.querySelector('[name="' + target[1] + '"]').value = point ? point[1] : "";
+          });
+          var from = coords("pickupAddress");
+          var to = coords("deliveryAddress");
+          if (info) {
+            if (from && to) {
+              var km = from[0] === to[0] && from[1] === to[1]
+                ? 0
+                : haversine(from, to) * Math.max(1, ROAD_FACTOR);
+              info.textContent = km.toFixed(1) + " km";
+            } else {
+              info.textContent = "—";
+            }
+          }
+        }
+
+        form.addEventListener("submit", sync);
+        ["pickupAddress", "deliveryAddress"].forEach(function (name) {
+          var select = form.querySelector('[name="' + name + '"]');
+          if (select) select.addEventListener("change", sync);
+        });
+        sync();
+      })();
+    </script>
+  </body>
+</html>

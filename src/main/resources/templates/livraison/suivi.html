@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Suivi | LivreoAty</title>
+    <link rel="stylesheet" th:href="@{/livraison.css}" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  </head>
+  <body>
+    <div class="shell">
+      <aside th:replace="~{livraison/fragments :: sidebar('tracking')}"></aside>
+      <main class="content">
+        <header class="topbar">
+          <div>
+            <div class="eyebrow">Temps réel</div>
+            <h1>Suivi des livraisons</h1>
+            <p class="subtitle">
+              La situation du réseau, mise à jour il y a moins d'une minute.
+            </p>
+          </div>
+        </header>
+        <div class="grid-2">
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Carte des courses · Antananarivo</h2>
+              <select>
+                <option>Toutes les zones</option>
+                <option>Analakely</option>
+                <option>Ankorondrano</option>
+                <option>Isoraka</option>
+                <option>Ambohipo</option>
+              </select>
+            </div>
+            <div th:replace="~{livraison/app-fragments :: liveMap}"></div>
+            <p class="muted" style="font-size: 12px; margin: 10px 0 0">
+              Simulation graphique à but de démonstration : les positions évoluent en continu autour d'Antananarivo.
+            </p>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Courses en cours</h2>
+              <span class="badge orange" th:text="${activeOrders.size() + ' actives'}">14 actives</span>
+            </div>
+            <div class="list">
+              <div class="list-item" th:each="o : ${activeOrders}">
+                <span class="avatar"
+                  th:text="${o.deliverer() != null ? o.deliverer().substring(0,1) : '?'}">LM</span>
+                <div class="grow">
+                  <strong th:text="${(o.deliverer() != null ? o.deliverer() + ' · ' : '') + o.number()}">Lucas Martin · CMD-84F2A1</strong
+                  ><small th:text="${o.pickupAddress() + ' → ' + o.deliveryAddress()}">Arrivée estimée dans 12 min</small>
+                </div>
+                <span class="badge orange" th:text="${o.status()}">EN TRANSIT</span>
+              </div>
+              <div class="list-item" th:if="${activeOrders.empty}">
+                <div class="grow muted">Aucune course en cours.</div>
+              </div>
+            </div>
+          </section>
+        </div>
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Workflow de livraison</h2>
+            <span class="muted">Aujourd'hui</span>
+          </div>
+          <div class="grid-3">
+            <div>
+              <div class="eyebrow">01 · Créées</div>
+              <div class="kpi-large" th:text="${createdCount}">08</div>
+              <div class="bar"><span style="width: 32%"></span></div>
+            </div>
+            <div>
+              <div class="eyebrow">02 · En transit</div>
+              <div class="kpi-large" th:text="${inTransitCount}">14</div>
+              <div class="bar"><span style="width: 56%"></span></div>
+            </div>
+            <div>
+              <div class="eyebrow">03 · Livrées</div>
+              <div class="kpi-large" th:text="${deliveredCount}">16</div>
+              <div class="bar"><span style="width: 72%"></span></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+  <body>
+    <aside th:fragment="sidebar(active)" class="sidebar">
+      <a class="brand" th:href="@{/livraison}"
+        ><span class="brand-mark">L</span
+        ><span>Livreo<span class="brand-accent">Aty</span></span></a
+      >
+      <div class="sidebar-scroll" style="display:flex; flex-direction:column; flex:1; min-height:0; justify-content:space-between;">
+        <div>
+          <div class="nav-label">Pilotage</div>
+          <nav class="nav">
+            <a
+              th:classappend="${active == 'dashboard' ? ' active' : ''}"
+              th:href="@{/livraison}"
+              ><span class="icon">⌂</span><span>Vue d'ensemble</span></a
+            >
+            <a
+              th:classappend="${active == 'orders' ? ' active' : ''}"
+              th:href="@{/livraison/commandes}"
+              ><span class="icon">▤</span><span>Commandes</span></a
+            >
+            <a
+              th:classappend="${active == 'tracking' ? ' active' : ''}"
+              th:href="@{/livraison/suivi}"
+              ><span class="icon">◉</span><span>Suivi en direct</span></a
+            >
+            <a
+              th:classappend="${active == 'assignment' ? ' active' : ''}"
+              th:href="@{/livraison/affectation}"
+              ><span class="icon">⇄</span><span>Affectation</span></a
+            >
+          </nav>
+          <div class="nav-label" style="margin-top: 24px">Ressources</div>
+          <nav class="nav">
+            <a
+              th:classappend="${active == 'deliverers' ? ' active' : ''}"
+              th:href="@{/livraison/livreurs}"
+              ><span class="icon">♙</span><span>Livreurs</span></a
+            >
+            <a
+              th:classappend="${active == 'clients' ? ' active' : ''}"
+              th:href="@{/livraison/clients}"
+              ><span class="icon">♧</span><span>Clients</span></a
+            >
+            <a
+              th:classappend="${active == 'incidents' ? ' active' : ''}"
+              th:href="@{/livraison/incidents}"
+              ><span class="icon">!</span><span>Incidents</span></a
+            >
+            <a
+              th:if="${currentUser != null and (currentUser.role().name() == 'ADMIN' or currentUser.role().name() == 'MANAGER' or currentUser.role().name() == 'OPERATOR')}"
+              th:classappend="${active == 'escalations' ? ' active' : ''}"
+              th:href="@{/livraison/escalades}"
+              ><span class="icon">☎</span><span>À contacter</span></a
+            >
+          </nav>
+          <th:block th:if="${currentUser != null and currentUser.role().name() == 'ADMIN'}">
+            <div class="nav-label" style="margin-top: 24px">Administration</div>
+            <nav class="nav">
+              <a
+                th:classappend="${active == 'users' ? ' active' : ''}"
+                th:href="@{/livraison/utilisateurs}"
+                ><span class="icon">◎</span><span>Utilisateurs</span></a
+              >
+            </nav>
+          </th:block>
+          <div class="nav-label" style="margin-top: 24px">Analyse</div>
+          <nav class="nav" style="margin-bottom:16px;">
+            <a
+              th:classappend="${active == 'stats' ? ' active' : ''}"
+              th:href="@{/livraison/statistiques}"
+              ><span class="icon">▥</span><span>Statistiques</span></a
+            >
+            <a
+              th:classappend="${active == 'tariffs' ? ' active' : ''}"
+              th:href="@{/livraison/tarifs}"
+              ><span class="icon">Fr</span><span>Tarifs</span></a
+            >
+            <a
+              th:classappend="${active == 'history' ? ' active' : ''}"
+              th:href="@{/livraison/historique}"
+              ><span class="icon">◷</span><span>Historique</span></a
+            >
+          </nav>
+        </div>
+        <div>
+          <div class="profile" style="margin:0 13px 12px;">
+            <span class="avatar"
+              th:text="${currentUser != null ? currentUser.initials() : 'GU'}">AD</span
+            ><span
+              ><strong style="font-size: 12px"
+                th:text="${currentUser != null ? currentUser.fullName() : 'Invité'}">Alex Dubois</strong
+              ><br /><small
+                th:text="${currentUser != null ? currentUser.roleLabel() : 'Non connecté'}">Administrateur</small
+              ></span
+            >
+          </div>
+          <form th:action="@{/logout}" method="post" style="margin:0 13px 8px;">
+            <button type="submit" class="btn light log-out">Se déconnecter</button>
+          </form>
+        </div>
+      </div>
+    </aside>
+  </body>
+</html>

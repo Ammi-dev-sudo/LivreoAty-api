@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Erreur | LivreoAty</title>
+    <link rel="stylesheet" th:href="@{/livraison.css}" />
+  </head>
+  <body>
+    <main class="content" style="max-width: 680px; margin: 80px auto; padding: 0 20px">
+      <section class="panel" style="text-align: center">
+        <div class="brand" style="justify-content: center; padding: 0 0 18px">
+          <span class="brand-mark">L</span
+          ><span style="color: var(--ink)">Livreo<span style="color: #f28a76">Aty</span></span>
+        </div>
+        <p class="eyebrow" th:text="${status != null ? 'Erreur ' + status : 'Erreur'}">Erreur</p>
+        <h1 style="font-size: 46px; margin: 10px 0 6px" th:text="${status != null ? status : 'Oops'}">Oops</h1>
+        <p class="subtitle" th:text="${message != null and !message.isEmpty() ? message : (error != null ? error : 'La page demandée est introuvable ou une erreur est survenue.')}">
+          La page demandée est introuvable ou une erreur est survenue.
+        </p>
+        <p class="callout" th:if="${path != null}" th:text="'Chemin demandé : ' + ${path}" style="display: inline-block; margin-top: 14px">
+          Chemin demandé
+        </p>
+        <p style="margin-top: 26px">
+          <a class="btn" th:href="@{/}">Retour à l'accueil</a>
+          <a class="btn light" th:href="@{/livraison}" style="margin-left: 8px">Tableau de bord</a>
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

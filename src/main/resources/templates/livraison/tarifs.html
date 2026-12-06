@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tarifs | LivreoAty</title>
+    <link rel="stylesheet" th:href="@{/livraison.css}" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside th:replace="~{livraison/fragments :: sidebar('tariffs')}"></aside>
+      <main class="content">
+        <header class="topbar">
+          <div>
+            <div class="eyebrow">Configuration</div>
+            <h1>Grille tarifaire</h1>
+            <p class="subtitle">
+              Définissez les règles de calcul du prix des livraisons. Ces valeurs
+              s'appliquent immédiatement aux nouvelles commandes.
+            </p>
+          </div>
+        </header>
+        <div th:if="${param.saved}" class="panel" style="border-color:#7ac79a">
+          <strong>Tarifs enregistrés.</strong> Les nouveaux calculs utilisent ces valeurs.
+        </div>
+        <div th:if="${error}" class="panel" style="border-color:#f28a76">
+          <strong th:text="${error}">Erreur</strong>
+        </div>
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Paramètres</h2>
+            <small class="muted"
+              th:text="${tariff.updatedAt() != null ? 'Dernière mise à jour : ' + #temporals.format(tariff.updatedAt(), 'dd/MM/yyyy HH:mm') : ''}">Mise à jour</small>
+          </div>
+          <form method="post" th:action="@{/livraison/tarifs}" class="filters" style="flex-wrap:wrap;align-items:flex-end">
+            <label>Frais de base (Ariary)<br />
+              <input type="number" step="100" min="0" name="baseFare" th:value="${tariff.baseFare()}" required />
+            </label>
+            <label>Prix au km (Ariary)<br />
+              <input type="number" step="100" min="0" name="pricePerKm" th:value="${tariff.pricePerKm()}" required />
+            </label>
+            <label>Prix au kg (Ariary)<br />
+              <input type="number" step="100" min="0" name="pricePerKg" th:value="${tariff.pricePerKg()}" required />
+            </label>
+            <label>Prix au m³ (Ariary)<br />
+              <input type="number" step="100" min="0" name="pricePerVolume" th:value="${tariff.pricePerVolume()}" required />
+            </label>
+            <label>Multiplicateur urgence<br />
+              <input type="number" step="0.05" min="1" name="urgentMultiplier" th:value="${tariff.urgentMultiplier()}" required />
+            </label>
+            <label>Coefficient routier (distance réelle / vol d'oiseau)<br />
+              <input type="number" step="0.05" min="1" name="roadFactor" th:value="${tariff.roadFactor()}" required />
+            </label>
+            <label>Majoration zone par défaut (%)<br />
+              <input type="number" step="1" min="0" name="zoneSurchargePercent" th:value="${tariff.zoneSurchargePercent()}" required />
+            </label>
+            <label style="flex:1 1 100%">Majorations par zone (une seule par ligne, format <code>ZONE=pourcentage</code>)<br />
+              <textarea name="zoneSurchargesText" rows="4" style="width:100%" th:text="${zoneSurchargesText}"></textarea>
+            </label>
+            <button class="btn" type="submit">Enregistrer</button>
+          </form>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h2>Formule appliquée</h2></div>
+          <p class="muted">
+            Prix = frais de base + (distance × prix/km) + (poids × prix/kg) +
+            (volume × prix/m³), multiplié par le coefficient urgence, puis par la
+            majoration de zone. Quand les coordonnées de départ et d'arrivée sont
+            fournies, la distance est estimée par la distance à vol d'oiseau
+            multipliée par le coefficient routier ; sinon la distance saisie est
+            utilisée. Une zone peut avoir sa propre majoration dans la
+            grille ; à défaut, la majoration par défaut s'applique à toute zone non
+            vide (laisser la majoration par défaut à 0 pour ne rien appliquer aux
+            zones non listées). Le résultat est arrondi aux 100 Ar supérieurs.
+          </p>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

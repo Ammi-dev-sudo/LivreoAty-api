@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>À contacter | LivreoAty</title>
+    <link rel="stylesheet" th:href="@{/livraison.css}" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside th:replace="~{livraison/fragments :: sidebar('escalations')}"></aside>
+      <main class="content">
+        <header class="topbar">
+          <div>
+            <div class="eyebrow">Escalade</div>
+            <h1>Clients à contacter</h1>
+            <p class="subtitle">
+              Livreurs arrivés sur place mais dont la livraison n'est pas validée
+              depuis plus de <strong th:text="${delaiMinutes}">1</strong> minute(s).
+              Contactez le client pour débloquer la situation.
+            </p>
+          </div>
+        </header>
+        <div th:if="${param.contacted}" class="panel" style="border-color:#7ac79a">
+          <strong>Contact enregistré.</strong> Le client a été notifié et la
+          livraison n'apparaît plus dans cette liste.
+        </div>
+        <section class="panel">
+          <div class="panel-head">
+            <h2>En attente de validation</h2>
+            <small class="muted" th:text="${escalations.size() + ' livraison(s)'}">0</small>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Commande</th>
+                <th>Client</th>
+                <th>Livreur</th>
+                <th>Adresse</th>
+                <th>Arrivée</th>
+                <th>Enregistrer le contact</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="e : ${escalations}">
+                <td>
+                  <span class="order-id" th:text="${e.number()}">CMD-000</span>
+                  <br /><small class="muted" th:text="${e.zone() != null ? e.zone() : ''}">Zone</small>
+                </td>
+                <td>
+                  <strong th:text="${e.client()}">Client</strong>
+                  <br /><small class="muted" th:text="${e.clientPhone()}">tel</small>
+                </td>
+                <td>
+                  <strong th:text="${e.deliverer()}">Livreur</strong>
+                  <br /><small class="muted" th:text="${e.delivererPhone()}">tel</small>
+                </td>
+                <td th:text="${e.deliveryAddress()}">Adresse</td>
+                <td>
+                  <strong th:text="${e.minutesWaiting() + ' min'}">0 min</strong>
+                  <br /><small class="muted"
+                    th:text="${e.arrivedAt() != null ? #temporals.format(e.arrivedAt(), 'HH:mm') : ''}">00:00</small>
+                </td>
+                <td>
+                  <form method="post" th:action="@{/livraison/escalades/{id}/contact(id=${e.orderId()})}"
+                    class="filters" style="flex-wrap:wrap">
+                    <select name="type">
+                      <option value="">Simple relance</option>
+                      <option th:each="t : ${incidentTypes}" th:value="${t}" th:text="${t.name()}">Type</option>
+                    </select>
+                    <input type="text" name="note" placeholder="Note (optionnel)" />
+                    <button class="btn" type="submit">Contacter</button>
+                  </form>
+                </td>
+              </tr>
+              <tr th:if="${escalations.isEmpty()}">
+                <td colspan="6" class="empty">
+                  Aucune livraison en attente de validation. Tout est à jour.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

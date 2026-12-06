@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Livreurs | LivreoAty</title>
+    <link rel="stylesheet" th:href="@{/livraison.css}" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside
+        th:replace="~{livraison/fragments :: sidebar('deliverers')}"
+      ></aside>
+      <main class="content">
+        <header class="topbar">
+          <div>
+            <div class="eyebrow">Ressources</div>
+            <h1>Équipe des livreurs</h1>
+            <p class="subtitle">
+              Suivez la disponibilité et la charge de chaque collaborateur.
+            </p>
+          </div>
+        </header>
+        <section class="metrics">
+          <div class="metric">
+            <div class="metric-label">Livreurs actifs</div>
+            <div class="metric-value" th:text="${activeDeliverers}">24</div>
+            <div class="metric-note">sur 31 inscrits</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Disponibles</div>
+            <div class="metric-value" th:text="${availableDeliverers}">09</div>
+            <div class="metric-note">Prêts à partir</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">En livraison</div>
+            <div class="metric-value" th:text="${inDeliveryCount}">14</div>
+            <div class="metric-note">Courses en cours</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Performance moyenne</div>
+            <div class="metric-value">4,8/5</div>
+            <div class="metric-note">+0,3 ce mois</div>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Annuaire des livreurs</h2>
+            <div class="filters" style="margin: 0">
+              <input placeholder="Rechercher un nom..." /><select>
+                <option>Tous les statuts</option>
+                <option>Disponible</option>
+                <option>En livraison</option>
+                <option>Pause</option>
+              </select>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Livreur</th>
+                <th>Véhicule</th>
+                <th>Zone</th>
+                <th>Charge du jour</th>
+                <th>Statut</th>
+                <th>Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="d : ${deliverers}">
+                <td>
+                  <div class="list-item">
+                    <span class="avatar"
+                      th:text="${d.firstName().substring(0,1) + d.lastName().substring(0,1)}">LM</span>
+                    <div>
+                      <strong th:text="${d.fullName()}">Lucas Martin</strong
+                      ><small th:text="${d.phone()}">+33 6 12 45 78 20</small>
+                    </div>
+                  </div>
+                </td>
+                <td th:text="${d.vehicle()}">Vélo cargo</td>
+                <td th:text="${d.zone()}">Paris Centre</td>
+                <td>
+                  <span th:text="${d.currentLoad() + ' / ' + d.maxCapacity() + ' colis'}">4 / 8 colis</span>
+                  <div class="bar"><span th:style="'width:' + ${d.loadPercent()} + '%'"></span></div>
+                </td>
+                <td>
+                  <span class="badge orange" th:text="${d.status()}">DISPONIBLE</span>
+                </td>
+                <td th:text="${d.rating() + ' ★'}">4,9 ★</td>
+              </tr>
+              <tr th:if="${deliverers.empty}">
+                <td colspan="6" class="empty">Aucun livreur enregistré.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

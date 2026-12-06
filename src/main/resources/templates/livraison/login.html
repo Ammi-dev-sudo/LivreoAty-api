@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Connexion | LivreoAty</title>
+    <link rel="stylesheet" th:href="@{/livraison.css}" />
+  </head>
+  <body class="auth-page">
+    <main class="auth-layout">
+      <section class="auth-brand">
+        <a class="brand" th:href="@{/login}"
+          ><span class="brand-mark">L</span
+          ><span>Livreo<span class="brand-accent">Aty</span></span></a
+        >
+        <div class="auth-message">
+          <div class="eyebrow">Plateforme de livraison</div>
+          <h1>Tout votre réseau.<br /><em>Au même endroit.</em></h1>
+          <p>
+            Organisez les commandes, les équipes et les livraisons avec une vue
+            simple et maîtrisée.
+          </p>
+          <div class="auth-stat">
+            <strong>96,4%</strong
+            ><span>de livraisons réussies<br />sur les 30 derniers jours</span>
+          </div>
+        </div>
+      </section>
+      <section class="auth-card">
+        <div class="auth-card-inner">
+          <div class="auth-kicker">Espace professionnel</div>
+          <h2>Bon retour.</h2>
+          <p class="subtitle">Connectez-vous pour accéder à votre espace.</p>
+          <div style="margin-bottom:18px">
+            <div class="eyebrow">Espace</div>
+            <div class="role-select">
+              ><label class="role-opt"
+                ><input type="radio" name="roleType" value="admin" checked /><span
+                  >Administration</span
+                ></label
+              ><label class="role-opt"
+                ><input type="radio" name="roleType" value="manager" /><span
+                  >Manager</span
+                ></label
+              ><label class="role-opt"
+                ><input type="radio" name="roleType" value="operator" /><span
+                  >Opérateur</span
+                ></label
+              ><label class="role-opt"
+                ><input type="radio" name="roleType" value="user" /><span
+                  >Utilisateur</span
+                ></label
+              ><label class="role-opt"
+                ><input type="radio" name="roleType" value="client" /><span
+                  >Client</span
+                ></label
+              ><label class="role-opt"
+                ><input type="radio" name="roleType" value="entreprise" /><span
+                  >Entreprise</span
+                ></label
+              ><label class="role-opt"
+                ><input type="radio" name="roleType" value="livreur" /><span
+                  >Livreur</span
+                ></label
+              >
+            </div>
+          </div>
+          <div class="alert success" th:if="${registered}">
+            Votre demande d'inscription a été enregistrée.
+          </div>
+          <div class="alert error" th:if="${param.error}">
+            Identifiants incorrects. Vérifiez votre saisie.
+          </div>
+          <div class="alert error" th:if="${param.roleerror}">
+            Ce compte n'a pas le rôle choisi. Sélectionnez le bon espace.
+          </div>
+          <div class="alert success" th:if="${param.logout}">
+            Vous êtes bien déconnecté.
+          </div>
+          <form method="post" th:action="@{/login}">
+            <label
+              >Adresse e-mail ou identifiant<input
+                name="username"
+                type="text"
+                placeholder="ex. admin"
+                required
+                autofocus /></label
+            ><label
+              >Mot de passe<a href="#forgot">Mot de passe oublié ?</a
+              ><input
+                name="password"
+                type="password"
+                placeholder="••••••••"
+                required /></label
+            ><label class="check"
+              ><input type="checkbox" name="remember-me" /> Se souvenir de
+              moi</label
+            ><button class="btn" type="submit">
+              Se connecter <span>→</span>
+            </button>
+          </form>
+          <div class="auth-separator"><span>ou</span></div>
+          <a class="btn light full" th:href="@{/inscription}"
+            >Créer un compte</a
+          >
+          <p class="auth-hint">
+            Démo : <strong>admin/admin</strong>, <strong>manager/manager</strong>, <strong>operator/operator</strong>, <strong>user/user</strong>,
+            <strong>client1/client1</strong>, <strong>client2/client2</strong>, <strong>entreprise1/entreprise1</strong>, <strong>entreprise2/entreprise2</strong>,
+            <strong>livreur/livreur</strong>, <strong>livreur2/livreur2</strong>, <strong>livreur3/livreur3</strong>, <strong>livreur4/livreur4</strong>
+          </p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Erreur | LivreoAty</title>
+    <link rel="stylesheet" th:href="@{/livraison.css}" />
+  </head>
+  <body>
+    <main class="content" style="max-width:640px;margin:80px auto">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Une erreur est survenue</h2>
+        </div>
+        <p class="subtitle" th:text="${error != null ? error : 'La page demandée est introuvable.'}">
+          La page demandée est introuvable.
+        </p>
+        <p><a class="btn" th:href="@{/}">Retour à l'accueil</a></p>
+      </section>
+    </main>
+  </body>
+</html>

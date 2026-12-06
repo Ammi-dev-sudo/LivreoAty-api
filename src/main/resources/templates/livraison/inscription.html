@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Inscription | LivreoAty</title>
+    <link rel="stylesheet" th:href="@{/livraison.css}" />
+  </head>
+  <body class="auth-page">
+    <main class="auth-layout">
+      <section class="auth-brand">
+        <a class="brand" th:href="@{/login}"
+          ><span class="brand-mark">L</span
+          ><span>Livreo<span class="brand-accent">Aty</span></span></a
+        >
+        <div class="auth-message">
+          <div class="eyebrow">Commencer simplement</div>
+          <h1>Votre équipe mérite<br /><em>de respirer.</em></h1>
+          <p>
+            Centralisez chaque commande, chaque livreur et chaque événement dans
+            un espace pensé pour l'action.
+          </p>
+          <div class="auth-points">
+            <span>✓ Suivi en temps réel</span
+            ><span>✓ Affectation intelligente</span
+            ><span>✓ Statistiques claires</span>
+          </div>
+        </div>
+      </section>
+      <section class="auth-card">
+        <div class="auth-card-inner">
+          <div class="auth-kicker">Nouveau compte</div>
+          <h2>Créer votre espace.</h2>
+          <p class="subtitle">Quelques informations pour commencer.</p>
+          <form th:action="@{/inscription}" method="post">
+            <div class="alert error" th:if="${error}">
+              <span th:text="${error}">Erreur</span>
+            </div>
+            <label
+              >Prénom<input
+                name="firstName"
+                type="text"
+                placeholder="Alex"
+                required /></label
+            ><label
+              >Nom<input
+                name="lastName"
+                type="text"
+                placeholder="Dubois"
+                required /></label
+            ><label
+              >Adresse e-mail<input
+                name="email"
+                type="email"
+                placeholder="alex@entreprise.fr"
+                required /></label
+            ><label
+              >Téléphone<input
+                name="phone"
+                type="tel"
+                placeholder="+33 6 12 34 56 78"
+                required /></label
+            ><label
+              >Entreprise (obligatoire pour un compte Entreprise)<input
+                name="company"
+                type="text"
+                placeholder="Nom de l'entreprise" /></label
+            ><label
+              >Type de compte<select name="role" required>
+                <option value="" disabled selected>Choisir…</option>
+                <option value="CLIENT">Client</option>
+                <option value="ENTREPRISE">Entreprise</option>
+              </select></label
+            ><label
+              >Mot de passe<input
+                name="password"
+                type="password"
+                placeholder="8 caractères minimum"
+                minlength="8"
+                required /></label
+            ><label class="check"
+              ><input type="checkbox" required /> J'accepte les conditions
+              d'utilisation</label
+            ><button class="btn" type="submit">
+              Créer mon espace <span>→</span>
+            </button>
+          </form>
+          <p class="auth-switch">
+            Vous avez déjà un compte ? <a th:href="@{/login}">Se connecter</a>
+          </p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

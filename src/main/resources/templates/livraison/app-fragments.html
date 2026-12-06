@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+  <body>
+    <aside th:fragment="appSidebar(active)" class="sidebar">
+      <a class="brand" th:href="@{#}"
+        ><span class="brand-mark">L</span
+        ><span>Livreo<span class="brand-accent">Aty</span></span></a
+      >
+      <div
+        th:if="${currentUser != null and currentUser.role().name() == 'CLIENT'}"
+        class="nav"
+      >
+        <a
+          th:classappend="${active == 'dashboard' ? ' active' : ''}"
+          th:href="@{/app/client}"
+          ><span class="icon">⌂</span><span>Mes commandes</span></a
+        >
+        <a
+          th:classappend="${active == 'nouvelle' ? ' active' : ''}"
+          th:href="@{/app/client#nouvelle}"
+          ><span class="icon">＋</span><span>Envoyer un colis</span></a
+        >
+      </div>
+      <div
+        th:if="${currentUser != null and currentUser.role().name() == 'ENTREPRISE'}"
+        class="nav"
+      >
+        <a
+          th:classappend="${active == 'dashboard' ? ' active' : ''}"
+          th:href="@{/app/entreprise}"
+          ><span class="icon">⌂</span><span>Tableau de bord</span></a
+        >
+        <a
+          th:classappend="${active == 'confirmer' ? ' active' : ''}"
+          th:href="@{/app/entreprise#confirmer}"
+          ><span class="icon">✓</span><span>À confirmer</span></a
+        >
+      </div>
+      <div
+        th:if="${currentUser != null and currentUser.role().name() == 'LIVREUR'}"
+        class="nav"
+      >
+        <a
+          th:classappend="${active == 'dashboard' ? ' active' : ''}"
+          th:href="@{/app/livreur}"
+          ><span class="icon">⌂</span><span>Mes courses</span></a
+        >
+        <a
+          th:classappend="${active == 'proposer' ? ' active' : ''}"
+          th:href="@{/app/livreur#proposer}"
+          ><span class="icon">〃</span><span>Proposer un prix</span></a
+        >
+      </div>
+      <div class="nav-label" th:if="${currentUser != null and currentUser.role() == null}"></div>
+      <div class="sidebar-footer">
+        <div class="profile">
+          <span class="avatar"
+            th:text="${currentUser != null ? currentUser.initials() : 'GU'}">AD</span
+          ><span
+            ><strong style="font-size: 12px"
+              th:text="${currentUser != null ? currentUser.fullName() : 'Invité'}">Alex Dubois</strong
+            ><br /><small
+              th:text="${currentUser != null ? currentUser.roleLabel() : 'Non connecté'}">Client</small
+            ></span
+          >
+        </div>
+        <form th:action="@{/logout}" method="post">
+          <button type="submit" class="btn light log-out">Se déconnecter</button>
+        </form>
+      </div>
+    </aside>
+
+    <div th:fragment="mapInline(lat1, lng1, lat2, lng2)" class="map-shell">
+      <div id="map"
+          th:attr="data-lat1=${lat1}, data-lng1=${lng1}, data-lat2=${lat2}, data-lng2=${lng2}"
+          style="height: 360px; border-radius: 12px; z-index: 0"></div>
+      <script>
+        var el = document.getElementById("map");
+        function num(v, fb) {
+          var n = parseFloat(v);
+          return isNaN(n) ? fb : n;
+        }
+        var start = [num(el.getAttribute("data-lat1"), -18.8792), num(el.getAttribute("data-lng1"), 47.5079)];
+        var end = [num(el.getAttribute("data-lat2"), -18.8792), num(el.getAttribute("data-lng2"), 47.5079)];
+        var map = L.map("map").setView([(start[0] + end[0]) / 2, (start[1] + end[1]) / 2], 13);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 18,
+          attribution: "© OpenStreetMap",
+        }).addTo(map);
+        var markerA = L.marker(start).addTo(map).bindPopup("Départ");
+        var markerB = L.marker(end).addTo(map).bindPopup("Arrivée");
+        L.polyline([start, end], { color: "#f28a76", weight: 4, dashArray: "8 6" }).addTo(map);
+        map.fitBounds([start, end], { padding: [40, 40] });
+      </script>
+    </div>
+
+    <div th:fragment="liveMap" class="map-shell" style="position: relative">
+      <div id="liveMap" style="height: 430px; border-radius: 12px; z-index: 0"></div>
+      <div class="map-legend">
+        <span class="badge orange">● Simulation · Antananarivo</span>
+        <span class="muted" id="liveCount">chargement…</span>
+      </div>
+      <script th:inline="none">
+        (function () {
+          var el = document.getElementById("liveMap");
+          if (!el || typeof L === "undefined") return;
+          var TANA = [-18.8792, 47.5079];
+          var COLORS = ["#0d7c72", "#f26b5b", "#3474a6", "#c18418", "#8e44ad", "#27805e"];
+          var ICONS = { "Vélo cargo": "🚲", "Vélo": "🚲", Scooter: "🛵", Utilitaire: "🚚", Camion: "🚛" };
+          var LABELS = { ASSIGNEE: "Affectée", PRISE_EN_CHARGE: "Prise en charge", EN_TRANSIT: "En transit" };
+          var countEl = document.getElementById("liveCount");
+
+          var map = L.map(el, { scrollWheelZoom: true }).setView(TANA, 13);
+          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19,
+            attribution: "&copy; OpenStreetMap",
+          }).addTo(map);
+          L.circle(TANA, {
+            radius: 6200,
+            color: "#0d7c72",
+            weight: 1,
+            fillColor: "#0d7c72",
+            fillOpacity: 0.05,
+          }).addTo(map);
+
+          function popup(m) {
+            return "<strong>" + m.deliverer + "</strong><br><small>" + m.vehicle + " · " + m.zone +
+              "</small><br>" + m.orderNumber + "<br><span class='badge blue'>" +
+              (LABELS[m.status] || m.status) + "</span><br><small>" + m.pickupAddress + " → " +
+              m.deliveryAddress + "</small>";
+          }
+
+          function route(m) {
+            var url = "https://router.project-osrm.org/route/v1/driving/" + m.fromLng + "," + m.fromLat +
+              ";" + m.toLng + "," + m.toLat + "?overview=full&geometries=geojson";
+            return fetch(url)
+              .then(function (r) { return r.json(); })
+              .then(function (data) {
+                var coords = data && data.routes && data.routes[0] && data.routes[0].geometry &&
+                  data.routes[0].geometry.coordinates;
+                if (!coords || !coords.length) throw new Error("no route");
+                return coords.map(function (c) { return [c[1], c[0]]; });
+              })
+              .catch(function () {
+                return [[m.fromLat, m.fromLng], [m.toLat, m.toLng]];
+              });
+          }
+
+          function post(action, orderId) {
+            if (!orderId) return;
+            fetch("/api/tracking/" + orderId + "/" + action, { method: "POST" }).catch(function () {});
+          }
+
+          fetch("/api/tracking/live")
+            .then(function (r) { return r.json(); })
+            .then(function (missions) {
+              if (countEl) countEl.textContent = missions.length + " livraisons en cours";
+              missions.forEach(function (m, i) {
+                var color = COLORS[i % COLORS.length];
+                var glyph = ICONS[m.vehicle] || "🛵";
+                var icon = L.divIcon({
+                  className: "dv-wrap",
+                  html: "<div class='dv-pin' style='background:" + color + "'><span>" + glyph + "</span></div>",
+                  iconSize: [36, 36],
+                  iconAnchor: [18, 18],
+                });
+                var marker = L.marker([m.fromLat, m.fromLng], { icon: icon }).addTo(map);
+                marker.bindPopup(popup(m));
+                route(m).then(function (pts) {
+                  L.polyline(pts, { color: color, weight: 4, opacity: 0.3 }).addTo(map);
+                  var trail = L.polyline([pts[0]], { color: color, weight: 5, opacity: 0.95 }).addTo(map);
+                  var idx = 0;
+                  post("departed", m.orderId);
+                  var timer = setInterval(function () {
+                    idx += 1;
+                    if (idx >= pts.length) {
+                      clearInterval(timer);
+                      marker.setLatLng(pts[pts.length - 1]);
+                      trail.addLatLng(pts[pts.length - 1]);
+                      post("arrived", m.orderId);
+                      marker.setPopupContent(popup(m) +
+                        "<br><span class='badge orange'>Arrivé · en attente de validation</span>");
+                      marker.openPopup();
+                      return;
+                    }
+                    marker.setLatLng(pts[idx]);
+                    trail.addLatLng(pts[idx]);
+                  }, 120);
+                });
+              });
+            })
+            .catch(function () {
+              if (countEl) countEl.textContent = "aucune livraison en cours";
+            });
+        })();
+      </script>
+    </div>
+  </body>
+</html>

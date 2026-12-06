@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Suivi commande | LivreoAty</title>
+    <link rel="stylesheet" th:href="@{/livraison.css}" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  </head>
+  <body>
+    <div class="shell">
+      <aside th:replace="~{livraison/app-fragments :: appSidebar('dashboard')}"></aside>
+      <main class="content">
+        <header class="topbar">
+          <div>
+            <div class="eyebrow">Suivi en direct</div>
+            <h1 th:text="${order.number()}">CMD-84F2A1</h1>
+            <p class="subtitle">
+              <span th:text="${order.objet()}">Colis</span> ·
+              <span th:text="${order.entreprise()}">Maison & Co</span> ·
+              prix <strong th:text="${#numbers.formatDecimal(order.price(), 0, 'COMMA', 0, 'POINT') + ' Ariary'}">12 000 Ariary</strong>
+            </p>
+          </div>
+          <a class="btn light" th:href="@{/app/client}">← Retour</a>
+        </header>
+        <section class="metrics">
+          <div class="metric">
+            <div class="metric-label">Départ</div>
+            <div class="metric-value" style="font-size: 15px" th:text="${order.pickupAddress()}">Adresse</div>
+            <div class="metric-note" th:text="${order.pickupDateTime() != null ? #temporals.format(order.pickupDateTime(), 'dd/MM/yyyy HH:mm') : ''}">Date</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Destination</div>
+            <div class="metric-value" style="font-size: 15px" th:text="${order.deliveryAddress()}">Adresse</div>
+            <div class="metric-note" th:text="${order.deliveryDateTime() != null ? #temporals.format(order.deliveryDateTime(), 'dd/MM/yyyy HH:mm') : ''}">Date</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Statut</div>
+            <div class="metric-value" th:text="${order.status()}">EN TRANSIT</div>
+            <div class="metric-note" th:text="${order.deliverer() != null ? 'Livreur : ' + order.deliverer() : 'Livreur pas encore affecté'}">Livreur</div>
+          </div>
+          <div class="metric" th:if="${order.confirmationCode() != null}">
+            <div class="metric-label">Code de confirmation</div>
+            <div class="metric-value" style="font-size: 22px; letter-spacing: 3px"
+              th:text="${order.confirmationCode()}">123456</div>
+            <div class="metric-note">À communiquer au livreur à la remise</div>
+          </div>
+        </section>
+        <div th:replace="~{livraison/app-fragments :: mapInline(${order.pickupLat()}, ${order.pickupLng()}, ${order.deliveryLat()}, ${order.deliveryLng()})}"></div>
+        <section class="panel" style="margin-top: 22px">
+          <div class="panel-head"><h2>Historique des événements</h2></div>
+          <div class="timeline">
+            <div class="step" th:each="ev, evStat : ${events}">
+              <div>
+                <div class="dot"></div>
+                <div class="dotline" th:if="${!evStat.last}"></div>
+              </div>
+              <div class="step-body">
+                <strong th:text="${ev.toStatus()}">EN TRANSIT</strong>
+                <p th:text="${ev.comment() + ' · ' + #temporals.format(ev.happenedAt(), 'dd/MM/yyyy HH:mm')}">Commentaire</p>
+              </div>
+            </div>
+            <div class="step" th:if="${events.empty}">
+              <div><div class="dot"></div></div>
+              <div class="step-body"><strong>Aucun événement</strong></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

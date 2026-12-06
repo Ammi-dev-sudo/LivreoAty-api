@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Statistiques | LivreoAty</title>
+    <link rel="stylesheet" th:href="@{/livraison.css}" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside th:replace="~{livraison/fragments :: sidebar('stats')}"></aside>
+      <main class="content">
+        <header class="topbar">
+          <div>
+            <div class="eyebrow">Pilotage &amp; analyse</div>
+            <h1>Statistiques</h1>
+            <p class="subtitle">
+              Mesurez la performance de votre activité de livraison.
+            </p>
+          </div>
+        </header>
+        <section class="panel">
+          <form class="filters" method="get" th:action="@{/livraison/statistiques}">
+            <label>Période<br />
+              <select name="period">
+                <option value="" th:selected="${period == null}">Personnalisée</option>
+                <option value="JOUR" th:selected="${period != null and period.name() == 'JOUR'}">Jour</option>
+                <option value="SEMAINE" th:selected="${period != null and period.name() == 'SEMAINE'}">Semaine</option>
+                <option value="MOIS" th:selected="${period != null and period.name() == 'MOIS'}">Mois</option>
+              </select>
+            </label>
+            <label>Du<br /><input type="date" name="from" th:value="${from}" /></label>
+            <label>Au<br /><input type="date" name="to" th:value="${to}" /></label>
+            <label>Livreur<br />
+              <select name="delivererId">
+                <option value="">Tous</option>
+                <option th:each="d : ${deliverers}" th:value="${d.id}" th:text="${d.fullName()}"
+                  th:selected="${delivererId != null and delivererId == d.id}">Livreur</option>
+              </select>
+            </label>
+            <label>Zone<br /><input name="zone" th:value="${zone}" placeholder="Toutes" /></label>
+            <button class="btn" type="submit">Appliquer</button>
+          </form>
+        </section>
+        <section class="metrics">
+          <div class="metric">
+            <div class="metric-label">Livraisons réalisées</div>
+            <div class="metric-value" th:text="${stats.delivered()}">0</div>
+            <div class="metric-note" th:text="${stats.totalOrders() + ' commandes au total'}">total</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Taux de réussite</div>
+            <div class="metric-value" th:text="${stats.successRate() + '%'}">0%</div>
+            <div class="metric-note" th:text="${'Échec : ' + stats.failureRate() + '%'}">0%</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Délai moyen</div>
+            <div class="metric-value" th:text="${#numbers.formatDecimal(stats.averageDeliveryMinutes(), 0, 0) + ' min'}">0 min</div>
+            <div class="metric-note">par livraison</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Revenu moyen</div>
+            <div class="metric-value"
+              th:text="${#numbers.formatDecimal(stats.averageRevenue(), 0, 'COMMA', 0, 'POINT') + ' Ariary'}">0 Ariary</div>
+            <div class="metric-note">par livraison</div>
+          </div>
+        </section>
+        <div class="grid-2">
+          <section class="panel">
+            <div class="panel-head"><h2>Chiffre d'affaires</h2></div>
+            <div class="kpi-large"
+              th:text="${#numbers.formatDecimal(stats.totalRevenue(), 0, 'COMMA', 0, 'POINT') + ' Ariary'}">0 Ariary</div>
+            <small class="muted" th:text="${'Distance planifiee des livraisons : ' + stats.totalPlannedDistanceKm() + ' km'}">distance planifiee</small>
+            <small class="muted" th:text="${'Distance mesuree GPS : ' + stats.totalMeasuredDistanceKm() + ' km'}">distance</small>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2>Répartition des statuts</h2></div>
+            <div class="progress-label">
+              <span>Livrées</span><strong th:text="${stats.delivered()}">0</strong>
+            </div>
+            <div class="progress-label">
+              <span>En cours</span><strong th:text="${stats.inProgress()}">0</strong>
+            </div>
+            <div class="progress-label">
+              <span>Échecs</span><strong th:text="${stats.failed()}">0</strong>
+            </div>
+            <div class="progress-label">
+              <span>Annulées</span><strong th:text="${stats.cancelled()}">0</strong>
+            </div>
+          </section>
+        </div>
+        <section class="panel">
+          <div class="panel-head"><h2>Performance par livreur</h2></div>
+          <table>
+            <thead>
+              <tr>
+                <th>Livreur</th>
+                <th>Livraisons</th>
+                <th>Note</th>
+                <th>Zone</th>
+                <th>Revenu généré</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="d : ${deliverers}">
+                <td><strong th:text="${d.fullName()}">Lucas Martin</strong></td>
+                <td th:text="${stats.deliveriesByDeliverer().get(d.fullName()) != null ? stats.deliveriesByDeliverer().get(d.fullName()) : 0}">0</td>
+                <td><span class="badge green" th:text="${d.rating() + ' ★'}">4.5</span></td>
+                <td th:text="${d.zone()}">Zone</td>
+                <td class="amount"
+                  th:text="${#numbers.formatDecimal(stats.revenueByDeliverer().get(d.fullName()) != null ? stats.revenueByDeliverer().get(d.fullName()) : 0, 0, 'COMMA', 0, 'POINT') + ' Ariary'}">0 Ariary</td>
+              </tr>
+              <tr th:if="${deliverers.empty}">
+                <td colspan="5" class="empty">Aucun livreur.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

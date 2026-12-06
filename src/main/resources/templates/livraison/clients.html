@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Clients | LivreoAty</title>
+    <link rel="stylesheet" th:href="@{/livraison.css}" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside th:replace="~{livraison/fragments :: sidebar('clients')}"></aside>
+      <main class="content">
+        <header class="topbar">
+          <div>
+            <div class="eyebrow">Relation client</div>
+            <h1>Clients</h1>
+            <p class="subtitle">
+              Une vision simple des expéditeurs et de leur activité.
+            </p>
+          </div>
+        </header>
+        <section class="metrics">
+          <div class="metric">
+            <div class="metric-label">Clients actifs</div>
+            <div class="metric-value" th:text="${activeClients}">186</div>
+            <div class="metric-note">+14 ce mois</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Nouveaux clients</div>
+            <div class="metric-value">23</div>
+            <div class="metric-note">Depuis le 1er septembre</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Commandes moyennes</div>
+            <div class="metric-value">4,2</div>
+            <div class="metric-note">par client</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Satisfaction</div>
+            <div class="metric-value">4,7/5</div>
+            <div class="metric-note">Sur 98 avis</div>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Répertoire clients</h2>
+            <div class="filters" style="margin: 0">
+              <input placeholder="Nom, email ou entreprise..." /><button
+                class="btn light"
+              >
+                Filtrer
+              </button>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Client</th>
+                <th>Contact</th>
+                <th>Téléphone</th>
+                <th>Type</th>
+                <th>Statut</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="c : ${clients}">
+                <td>
+                  <strong th:text="${c.fullName()}">Maison &amp; Co</strong><br /><small class="muted"
+                    th:text="${c.company()}">Entreprise</small>
+                </td>
+                <td th:text="${c.email()}">contact@maison-co.fr</td>
+                <td th:text="${c.phone()}">+33 6 12 34 56 78</td>
+                <td><span class="badge blue" th:text="${c.userType()}">ENTREPRISE</span></td>
+                <td><span class="badge green" th:if="${c.isActive()}" th:text="${true ? 'ACTIF' : ''}">ACTIF</span></td>
+              </tr>
+              <tr th:if="${clients.empty}">
+                <td colspan="5" class="empty">Aucun client enregistré.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

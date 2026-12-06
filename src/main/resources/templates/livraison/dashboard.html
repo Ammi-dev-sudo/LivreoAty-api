@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vue d'ensemble | LivreoAty</title>
+    <link rel="stylesheet" th:href="@{/livraison.css}" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside
+        th:replace="~{livraison/fragments :: sidebar('dashboard')}"
+      ></aside>
+      <main class="content">
+        <header class="topbar">
+          <div>
+            <div class="eyebrow" th:text="${#temporals.format(today, 'EEEE dd MMMM yyyy')}">Aujourd'hui</div>
+            <h1>Bonjour
+                <span th:text="${currentUser != null ? currentUser.firstName() : 'Alex'}">Alex</span>,
+                voici votre journée.</h1>
+            <p class="subtitle">
+              Une vue claire de l'activité de votre réseau de livraison.
+            </p>
+          </div>
+        </header>
+        <section class="metrics">
+          <div class="metric">
+            <div class="metric-label">Commandes aujourd'hui</div>
+            <div class="metric-value" th:text="${todayCount}">0</div>
+            <div class="metric-note"
+              th:text="${(todayDelta >= 0 ? '↑ ' : '↓ ') + (todayDelta < 0 ? -todayDelta : todayDelta) + '% vs hier'}">
+              = hier</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">En cours de livraison</div>
+            <div class="metric-value" th:text="${inProgress}">0</div>
+            <div class="metric-note" th:text="${inProgress + ' colis en circulation'}">En cours</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Taux de réussite</div>
+            <div class="metric-value" th:text="${successRate + '%'}">0%</div>
+            <div class="metric-note" th:text="${delivered + ' livraisons réussies'}">Livrées</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Chiffre d'affaires</div>
+            <div class="metric-value"
+              th:text="${#numbers.formatDecimal(revenue, 0, 'COMMA', 0, 'POINT') + ' Ariary'}">0 Ariary</div>
+            <div class="metric-note">Livraisons encaissées</div>
+          </div>
+        </section>
+        <div class="grid-2">
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Activité des livraisons</h2>
+              <select>
+                <option>Cette semaine</option>
+                <option>Ce mois</option>
+              </select>
+            </div>
+            <div class="chart" th:with="days=${ {'Lun','Mar','Mer','Jeu','Ven','Sam','Dim'} }">
+              <div class="bar-col" th:each="c, stat : ${weekly}">
+                <i th:style="'height: ' + ${chartMax == 0 ? 4 : (c * 100 / chartMax)} + '%'"></i>
+                <small th:text="${days[stat.index]}">Lun</small>
+              </div>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <h2>À surveiller</h2>
+              <a th:href="@{/livraison/escalades}">À contacter →</a>
+            </div>
+            <div class="callout">
+              <strong th:text="${openIncidents + ' incident(s) à traiter'}">0 incident à traiter</strong><br />
+              <span th:text="${pendingValidation + ' livraison(s) arrivée(s) sans validation'}">0 en attente</span>
+            </div>
+            <div class="progress-label">
+              <span>Capacité du réseau</span><strong th:text="${fleetUsage + '%'}">0%</strong>
+            </div>
+            <div class="bar"><span th:style="'width: ' + ${fleetUsage} + '%'"></span></div>
+            <div class="progress-label">
+              <span>Livraisons dans les temps</span><strong th:text="${onTimeRate + '%'}">0%</strong>
+            </div>
+            <div class="bar"><span th:style="'width: ' + ${onTimeRate} + '%'"></span></div>
+          </section>
+        </div>
+        <div class="grid-2">
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Commandes récentes</h2>
+              <a th:href="@{/livraison/commandes}">Toutes les commandes →</a>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Commande</th>
+                  <th>Client</th>
+                  <th>Statut</th>
+                  <th>Montant</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="order : ${orders}">
+                  <td class="order-id" th:text="${order.number}">CMD-84F2A1</td>
+                  <td th:text="${order.client}">Maison &amp; Co</td>
+                  <td>
+                    <span class="badge orange" th:text="${order.status}"
+                      >EN TRANSIT</span
+                    >
+                  </td>
+                  <td class="amount" th:text="${#numbers.formatDecimal(order.price, 0, 'COMMA', 0, 'POINT') + ' Ariary'}">
+                    18 000 Ariary
+                  </td>
+                </tr>
+                <tr th:if="${orders.empty}">
+                  <td colspan="4" class="empty">
+                    Aucune commande pour le moment.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Derniers événements</h2>
+              <a th:href="@{/livraison/historique}">Historique →</a>
+            </div>
+            <div class="timeline">
+              <div class="step" th:each="ev, st : ${recentEvents}">
+                <div>
+                  <div class="dot"></div>
+                  <div class="dotline" th:if="${!st.last}"></div>
+                </div>
+                <div class="step-body">
+                  <strong th:text="${ev.toStatus()}">EN TRANSIT</strong>
+                  <p
+                    th:text="${(ev.order() != null ? ev.order().number() : '') +
+                              (ev.comment() != null ? ' · ' + ev.comment() : '') +
+                              ' · ' + #temporals.format(ev.happenedAt(), 'dd/MM HH:mm')}">
+                    Détail · 00/00 00:00
+                  </p>
+                </div>
+              </div>
+              <div class="step" th:if="${recentEvents.isEmpty()}">
+                <div>
+                  <div class="dot"></div>
+                </div>
+                <div class="step-body">
+                  <strong>Aucun événement</strong>
+                  <p>La chronologie se remplira au fil des livraisons.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

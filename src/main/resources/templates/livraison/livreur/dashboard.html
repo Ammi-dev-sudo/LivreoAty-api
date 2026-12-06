@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Espace livreur | LivreoAty</title>
+    <link rel="stylesheet" th:href="@{/livraison.css}" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  </head>
+  <body>
+    <div class="shell">
+      <aside th:replace="~{livraison/app-fragments :: appSidebar('dashboard')}"></aside>
+      <main class="content">
+        <header class="topbar">
+          <div>
+            <div class="eyebrow">Espace livreur</div>
+            <h1>
+              Bonjour
+              <span th:text="${currentUser != null ? currentUser.firstName() : 'Livreur'}">Lucas</span>.
+            </h1>
+            <p class="subtitle">
+              Gagnez plus en proposant vos prix sur les commandes confirmées.
+            </p>
+          </div>
+          <div class="top-actions">
+            <span class="badge green" th:text="${me.status()}">DISPONIBLE</span>
+          </div>
+        </header>
+        <section class="metrics">
+          <div class="metric">
+            <div class="metric-label">Courses en cours</div>
+            <div class="metric-value" th:text="${orders.size()}">03</div>
+            <div class="metric-note">À réaliser</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Livrées (total)</div>
+            <div class="metric-value" th:text="${history.size()}">120</div>
+            <div class="metric-note">Depuis le début</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Gains cumulés</div>
+            <div class="metric-value" th:text="${#numbers.formatDecimal(earnings, 0, 'COMMA', 0, 'POINT')}">1 240 000</div>
+            <div class="metric-note">En Ariary</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Charge actuelle</div>
+            <div class="metric-value" th:text="${me.currentLoad() + '/' + me.maxCapacity()}">2/8</div>
+            <div class="metric-note" th:text="${me.vehicle() + ' · ' + me.zone()}">Vélo · Paris Centre</div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Ma position · Antananarivo</h2>
+            <span class="badge orange">● Simulation</span>
+          </div>
+          <div th:replace="~{livraison/app-fragments :: liveMap}"></div>
+          <p class="muted" style="font-size: 12px; margin: 10px 0 0">
+            Déplacement simulé pour la démonstration (positions non réelles).
+          </p>
+        </section>
+
+        <section class="panel" id="proposer">
+          <div class="panel-head">
+            <h2>Commandes ouvertes aux propositions de prix</h2>
+            <span class="badge blue" th:text="${openBids.size()}">0</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>N°</th>
+                <th>Objet</th>
+                <th>Entreprise</th>
+                <th>Trajet</th>
+                <th>Enlèvement</th>
+                <th>Mon prix</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="o : ${openBids}">
+                <td class="order-id" th:text="${o.number()}">CMD-84F2A1</td>
+                <td th:text="${o.objet()}">Colis</td>
+                <td th:text="${o.entreprise()}">Maison & Co</td>
+                <td style="font-size:12px" th:text="${o.pickupAddress() + ' → ' + o.deliveryAddress()}">A → B</td>
+                <td th:text="${#temporals.format(o.pickupDateTime(), 'dd/MM HH:mm')}">05/09 09:00</td>
+                <td>
+                  <form th:action="@{/app/livreur/commandes/{id}/proposer(id=${o.id()})}" method="post" style="display:flex;gap:8px">
+                    <input type="number" name="prix" min="500" step="500" placeholder="Ar" required />
+                    <button class="btn" type="submit">Proposer</button>
+                  </form>
+                </td>
+              </tr>
+              <tr th:if="${openBids.empty}">
+                <td colspan="7" class="empty">Aucune commande ouverte pour le moment.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>Mes courses en cours</h2></div>
+          <table>
+            <thead>
+              <tr>
+                <th>N°</th>
+                <th>Objet</th>
+                <th>Trajet</th>
+                <th>Prix</th>
+                <th>Statut</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="o : ${orders}">
+                <td class="order-id" th:text="${o.number()}">CMD-84F2A1</td>
+                <td th:text="${o.objet()}">Colis</td>
+                <td style="font-size:12px" th:text="${o.pickupAddress() + ' → ' + o.deliveryAddress()}">A → B</td>
+                <td class="amount" th:text="${#numbers.formatDecimal(o.price(), 0, 'COMMA', 0, 'POINT') + ' Ariary'}">15 000 Ariary</td>
+                <td><span class="badge blue" th:text="${o.status()}">ASSIGNEE</span></td>
+                <td><a class="btn" th:href="@{/app/livreur/commande/{id}(id=${o.id()})}">Gérer</a></td>
+              </tr>
+              <tr th:if="${orders.empty}">
+                <td colspan="6" class="empty">Aucune course affectée. Proposez vos prix ci-dessus.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>Mon historique de livraisons</h2></div>
+          <table>
+            <thead>
+              <tr>
+                <th>N°</th>
+                <th>Objet</th>
+                <th>Client</th>
+                <th>Gain</th>
+                <th>Statut</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="o : ${history}">
+                <td class="order-id" th:text="${o.number()}">CMD-84F2A1</td>
+                <td th:text="${o.objet()}">Colis</td>
+                <td th:text="${o.client()}">Marie Petit</td>
+                <td class="amount" th:text="${#numbers.formatDecimal(o.price(), 0, 'COMMA', 0, 'POINT') + ' Ariary'}">15 000 Ariary</td>
+                <td><span class="badge green" th:text="${o.status()}">LIVREE</span></td>
+              </tr>
+              <tr th:if="${history.empty}">
+                <td colspan="5" class="empty">Aucun historique.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Utilisateurs | LivreoAty</title>
+    <link rel="stylesheet" th:href="@{/livraison.css}" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside th:replace="~{livraison/fragments :: sidebar('users')}"></aside>
+      <main class="content">
+        <header class="topbar">
+          <div>
+            <div class="eyebrow">Administration</div>
+            <h1>Utilisateurs</h1>
+            <p class="subtitle">
+              Gérez les comptes et attribuez les rôles. L'accès aux espaces
+              dépend du rôle attribué.
+            </p>
+          </div>
+        </header>
+        <div th:if="${param.updated}" class="panel" style="border-color:#7ac79a">
+          <strong>Rôle mis à jour.</strong> L'utilisateur devra se reconnecter pour
+          voir son nouvel espace.
+        </div>
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Comptes</h2>
+            <small class="muted" th:text="${users.size() + ' utilisateur(s)'}">0</small>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Utilisateur</th>
+                <th>Email</th>
+                <th>Téléphone</th>
+                <th>Rôle</th>
+                <th>Statut</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="u : ${users}">
+                <td>
+                  <strong th:text="${u.fullName()}">Nom</strong>
+                  <br /><small class="muted" th:text="${u.company() != null ? u.company() : ''}">Société</small>
+                </td>
+                <td th:text="${u.email()}">email</td>
+                <td th:text="${u.phone()}">tel</td>
+                <td>
+                  <form method="post" th:action="@{/livraison/utilisateurs/{id}/role(id=${u.id()})}" class="filters">
+                    <select name="role" onchange="this.form.submit()">
+                      <option th:each="r : ${roles}" th:value="${r}" th:text="${r.label()}"
+                        th:selected="${r == u.role()}">Rôle</option>
+                    </select>
+                    <noscript><button class="btn" type="submit">OK</button></noscript>
+                  </form>
+                </td>
+                <td>
+                  <span class="badge" th:classappend="${u.isActive() ? ' green' : ' red'}"
+                    th:text="${u.isActive() ? 'Actif' : 'Inactif'}">Actif</span>
+                </td>
+                <td>
+                  <form method="post" th:action="@{/livraison/utilisateurs/{id}/activer(id=${u.id()})}">
+                    <input type="hidden" name="active" th:value="${!u.isActive()}" />
+                    <button class="btn light" type="submit"
+                      th:text="${u.isActive() ? 'Désactiver' : 'Activer'}">Désactiver</button>
+                  </form>
+                </td>
+              </tr>
+              <tr th:if="${users.isEmpty()}">
+                <td colspan="6" class="empty">Aucun utilisateur.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

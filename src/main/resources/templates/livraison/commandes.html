@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Commandes | LivreoAty</title>
+    <link rel="stylesheet" th:href="@{/livraison.css}" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside th:replace="~{livraison/fragments :: sidebar('orders')}"></aside>
+      <main class="content">
+        <header class="topbar">
+          <div>
+            <div class="eyebrow">Opérations</div>
+            <h1>Commandes</h1>
+            <p class="subtitle">
+              Retrouvez, filtrez et pilotez toutes les expéditions.
+            </p>
+          </div>
+        </header>
+        <section class="metrics">
+          <div class="metric">
+            <div class="metric-label">Total commandes</div>
+            <div class="metric-value" th:text="${orders.size()}">38</div>
+            <div class="metric-note">Aujourd'hui</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">À affecter</div>
+            <div class="metric-value" th:text="${toAssign}">08</div>
+            <div class="metric-note warn">Action requise</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">En transit</div>
+            <div class="metric-value" th:text="${inTransit}">14</div>
+            <div class="metric-note">36,8% du total</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Livrées</div>
+            <div class="metric-value" th:text="${delivered}">16</div>
+            <div class="metric-note">42,1% du total</div>
+          </div>
+        </section>
+        <section class="panel">
+          <form
+            class="filters"
+            method="get"
+            th:action="@{/livraison/commandes}"
+          >
+            <input
+              class="search"
+              name="search"
+              th:value="${search}"
+              placeholder="Rechercher par numéro ou client..."
+            /><select name="status">
+              <option value="">Tous les statuts</option>
+              <option th:each="s : ${statuses}" th:value="${s}" th:text="${#strings.capitalize(#strings.toLowerCase(s.name().replace('_',' ')))}"
+                th:selected="${status != null and status.name() == s.name()}">Statut</option></select
+            ><select name="priority">
+              <option value="">Toutes priorités</option>
+              <option th:each="p : ${priorities}" th:value="${p}" th:text="${p}"
+                th:selected="${priority != null and priority.name() == p.name()}">Priorité</option></select
+            ><select name="delivererId">
+              <option value="">Tous les livreurs</option>
+              <option th:each="d : ${deliverers}" th:value="${d.id}" th:text="${d.fullName()}"
+                th:selected="${delivererId != null and delivererId == d.id}">Livreur</option></select
+            ><input name="zone" th:value="${zone}" placeholder="Zone" style="min-width:120px" /><select name="sortBy">
+              <option value="id" th:selected="${sortBy == 'id'}">Plus récentes</option>
+              <option value="price" th:selected="${sortBy == 'price'}">Prix</option>
+              <option value="distance" th:selected="${sortBy == 'distance'}">Distance</option>
+              <option value="createdAt" th:selected="${sortBy == 'createdAt'}">Date de création</option></select
+            ><select name="sortDir">
+              <option value="desc" th:selected="${sortDir == 'desc'}">Décroissant</option>
+              <option value="asc" th:selected="${sortDir == 'asc'}">Croissant</option></select
+            ><button class="btn" type="submit">Rechercher</button>
+          </form>
+          <div th:if="${page.totalPages > 1}" class="filters" style="justify-content:center">
+            <a class="btn light" th:if="${page.page > 0}"
+              th:href="@{/livraison/commandes(search=${search},status=${status},priority=${priority},delivererId=${delivererId},zone=${zone},sortBy=${sortBy},sortDir=${sortDir},page=${page.page - 1})}">← Précédent</a>
+            <span class="muted" th:text="${'Page ' + (page.page + 1) + ' / ' + page.totalPages}">Page</span>
+            <a class="btn light" th:if="${page.page + 1 < page.totalPages}"
+              th:href="@{/livraison/commandes(search=${search},status=${status},priority=${priority},delivererId=${delivererId},zone=${zone},sortBy=${sortBy},sortDir=${sortDir},page=${page.page + 1})}">Suivant →</a>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Commande</th>
+                <th>Client</th>
+                <th>Itinéraire</th>
+                <th>Poids</th>
+                <th>Statut</th>
+                <th>Prix</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="order : ${orders}">
+                <td>
+                  <span class="order-id" th:text="${order.number}"
+                    >CMD-84F2A1</span
+                  ><br /><small class="muted">Créée aujourd'hui</small>
+                </td>
+                <td th:text="${order.client}">Maison &amp; Co</td>
+                <td
+                  class="muted"
+                  th:text="${order.pickupAddress + ' → ' + order.deliveryAddress}"
+                >
+                  Paris 11e → Paris 15e
+                </td>
+                <td th:text="${order.weight + ' kg'}">2,4 kg</td>
+                <td>
+                  <span class="badge orange" th:text="${order.status}"
+                    >CREEE</span
+                  >
+                </td>
+                <td class="amount" th:text="${#numbers.formatDecimal(order.price, 0, 'COMMA', 0, 'POINT') + ' Ariary'}">18 000 Ariary</td>
+                <td><a class="btn light" href="#details">Détails</a></td>
+              </tr>
+              <tr th:if="${orders.empty}">
+                <td colspan="7" class="empty">
+                  Aucune commande ne correspond à votre recherche.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

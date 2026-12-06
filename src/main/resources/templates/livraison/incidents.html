@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Incidents | LivreoAty</title>
+    <link rel="stylesheet" th:href="@{/livraison.css}" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside
+        th:replace="~{livraison/fragments :: sidebar('incidents')}"
+      ></aside>
+      <main class="content">
+        <header class="topbar">
+          <div>
+            <div class="eyebrow">Qualité de service</div>
+            <h1>Incidents</h1>
+            <p class="subtitle">
+              Centralisez les situations à résoudre et gardez une trace de
+              chaque action.
+            </p>
+          </div>
+        </header>
+        <section class="metrics">
+          <div class="metric">
+            <div class="metric-label">Incidents ouverts</div>
+            <div class="metric-value" th:text="${openIncidents}">03</div>
+            <div class="metric-note warn">2 prioritaires</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Résolus ce mois</div>
+            <div class="metric-value">27</div>
+            <div class="metric-note">+18% vs dernier mois</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Temps moyen</div>
+            <div class="metric-value">1h 42</div>
+            <div class="metric-note">-24 min cette semaine</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Taux d'incident</div>
+            <div class="metric-value">2,8%</div>
+            <div class="metric-note">Sous l'objectif de 4%</div>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-head">
+            <h2>File de traitement</h2>
+            <div class="filters" style="margin: 0">
+              <select>
+                <option>Tous les types</option>
+                <option>Client absent</option>
+                <option>Adresse incorrecte</option>
+                <option>Colis endommagé</option></select
+              ><select>
+                <option>Plus récents</option>
+                <option>Plus anciens</option>
+              </select>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Incident</th>
+                <th>Commande</th>
+                <th>Livreur</th>
+                <th>Date</th>
+                <th>Priorité</th>
+                <th>Résolution</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="inc : ${incidents}">
+                <td>
+                  <strong th:text="${inc.type()}">Adresse incorrecte</strong><br /><small class="muted"
+                    th:text="${inc.description()}">Le numéro n'existe pas</small>
+                </td>
+                <td class="order-id"
+                  th:text="${inc.order() != null ? inc.order().number() : '-'}">CMD-92A71C</td>
+                <td th:text="${inc.deliverer() != null ? inc.deliverer().fullName() : '-'}">Lucas Martin</td>
+                <td th:text="${#temporals.format(inc.happenedAt(), 'dd/MM HH:mm')}">Il y a 18 min</td>
+                <td><span class="badge orange" th:text="${inc.priority()}">URGENTE</span></td>
+                <td>
+                  <span class="badge orange" th:if="${inc.status().name() == 'OUVERT'}"
+                    th:text="${inc.status()}">À traiter</span>
+                  <span class="badge green" th:if="${inc.status().name() == 'RESOLU'}"
+                    th:text="${inc.resolution()}">Résolu</span>
+                  <span class="badge blue" th:if="${inc.status().name() == 'EN_COURS'}"
+                    th:text="${inc.status()}">En cours</span>
+                </td>
+              </tr>
+              <tr th:if="${incidents.empty}">
+                <td colspan="6" class="empty">Aucun incident signalé.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

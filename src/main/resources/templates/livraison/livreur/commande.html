@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gestion de course | LivreoAty</title>
+    <link rel="stylesheet" th:href="@{/livraison.css}" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  </head>
+  <body>
+    <div class="shell">
+      <aside th:replace="~{livraison/app-fragments :: appSidebar('dashboard')}"></aside>
+      <main class="content">
+        <header class="topbar">
+          <div>
+            <div class="eyebrow">Ma course</div>
+            <h1 th:text="${order.number()}">CMD-84F2A1</h1>
+            <p class="subtitle">
+              <span th:text="${order.objet()}">Colis</span> ·
+              <span th:text="${#numbers.formatDecimal(order.price(), 0, 'COMMA', 0, 'POINT') + ' Ariary'}">15 000 Ariary</span> ·
+              <span th:text="${order.client()}">Marie Petit</span>
+            </p>
+          </div>
+          <a class="btn light" th:href="@{/app/livreur}">← Mes courses</a>
+        </header>
+        <section class="metrics">
+          <div class="metric">
+            <div class="metric-label">Départ</div>
+            <div class="metric-value" style="font-size: 15px" th:text="${order.pickupAddress()}">Adresse</div>
+            <div class="metric-note" th:text="${#temporals.format(order.pickupDateTime(), 'dd/MM/yyyy HH:mm')}">Date</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Livraison</div>
+            <div class="metric-value" style="font-size: 15px" th:text="${order.deliveryAddress()}">Adresse</div>
+            <div class="metric-note" th:text="${#temporals.format(order.deliveryDateTime(), 'dd/MM/yyyy HH:mm')}">Date</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Bénéficiaire</div>
+            <div class="metric-value" th:text="${order.receiver() != null ? order.receiver() : '-'}">Élodie</div>
+            <div class="metric-note" th:text="${order.status()}">EN TRANSIT</div>
+          </div>
+        </section>
+        <div th:replace="~{livraison/app-fragments :: mapInline(${order.pickupLat()}, ${order.pickupLng()}, ${order.deliveryLat()}, ${order.deliveryLng()})}"></div>
+        <section class="panel" style="margin-top: 22px">
+          <div class="panel-head"><h2>Mettre à jour la course</h2></div>
+          <div class="filters" style="margin:0;flex-wrap:wrap">
+            <form th:if="${order.status().name() == 'ASSIGNEE'}"
+              th:action="@{/app/livreur/commande/{id}/transition(id=${order.id()})}" method="post">
+              <input type="hidden" name="target" value="PRISE_EN_CHARGE" />
+              <button class="btn" type="submit">Colis récupéré ✓</button>
+            </form>
+            <form th:if="${order.status().name() == 'PRISE_EN_CHARGE'}"
+              th:action="@{/app/livreur/commande/{id}/transition(id=${order.id()})}" method="post">
+              <input type="hidden" name="target" value="EN_TRANSIT" />
+              <button class="btn" type="submit">En route 🚴</button>
+            </form>
+            <form th:if="${order.status().name() == 'EN_TRANSIT'}"
+              th:action="@{/app/livreur/commande/{id}/livrer(id=${order.id()})}" method="post">
+              <input type="text" name="receiver"
+                th:value="${!#strings.isEmpty(order.receiver()) ? order.receiver() : order.client()}"
+                readonly title="Nom du destinataire" style="min-width:180px;background:#eef1f6" />
+              <input type="text" name="confirmationCode" th:value="${order.confirmationCode()}"
+                placeholder="Code de confirmation" required style="min-width:160px" />
+              <input type="text" name="comment" placeholder="Commentaire (facultatif)" style="min-width:200px" />
+              <button class="btn coral" type="submit">Livrer ✓</button>
+            </form>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h2>Signaler un incident</h2></div>
+          <form th:action="@{/app/livreur/commande/{id}/incident(id=${order.id()})}" method="post"
+            class="filters" style="margin:0;flex-wrap:wrap">
+            <select name="type" required>
+              <option th:each="t : ${incidentTypes}" th:value="${t}" th:text="${t}">CLIENT_ABSENT</option>
+            </select>
+            <select name="priority">
+              <option th:each="p : ${incidentPriorities}" th:value="${p}" th:text="${p}"
+                th:selected="${p.name() == 'NORMALE'}">NORMALE</option>
+            </select>
+            <input type="text" name="description" placeholder="Description de l'incident" required
+              style="min-width:260px" />
+            <button class="btn light" type="submit">Signaler</button>
+          </form>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h2>Historique des événements</h2></div>
+          <div class="timeline">
+            <div class="step" th:each="ev, evStat : ${events}">
+              <div>
+                <div class="dot"></div>
+                <div class="dotline" th:if="${!evStat.last}"></div>
+              </div>
+              <div class="step-body">
+                <strong th:text="${ev.toStatus()}">EN TRANSIT</strong>
+                <p th:text="${ev.comment() + ' · ' + #temporals.format(ev.happenedAt(), 'dd/MM/yyyy HH:mm')}">Commentaire</p>
+              </div>
+            </div>
+            <div class="step" th:if="${events.empty}">
+              <div><div class="dot"></div></div>
+              <div class="step-body"><strong>Aucun événement</strong></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

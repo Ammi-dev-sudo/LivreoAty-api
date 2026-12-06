@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Espace entreprise | LivreoAty</title>
+    <link rel="stylesheet" th:href="@{/livraison.css}" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside th:replace="~{livraison/app-fragments :: appSidebar('dashboard')}"></aside>
+      <main class="content">
+        <header class="topbar">
+          <div>
+            <div class="eyebrow">Espace entreprise</div>
+            <h1 th:text="${currentUser != null ? currentUser.company() != null ? currentUser.company() : 'Mon entreprise' : ''}">Maison & Co</h1>
+            <p class="subtitle">
+              Confirmez les demandes de vos clients, choisissez le livreur et
+              suivez chaque envoi.
+            </p>
+          </div>
+        </header>
+        <section class="metrics">
+          <div class="metric">
+            <div class="metric-label">Demandes à confirmer</div>
+            <div class="metric-value" th:text="${pendingOrders.size()}">03</div>
+            <div class="metric-note warn">Action requise</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">À affecter à un livreur</div>
+            <div class="metric-value" th:text="${toAssignOrders.size()}">02</div>
+            <div class="metric-note">Propositions en cours</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">En cours de livraison</div>
+            <div class="metric-value" th:text="${activeOrders.size()}">05</div>
+            <div class="metric-note">Suivi en direct</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Chiffre d'affaires livré</div>
+            <div class="metric-value" th:text="${#numbers.formatDecimal(revenue, 0, 'COMMA', 0, 'POINT')}">240 000</div>
+            <div class="metric-note">Ariary · <span th:text="${delivered}">8</span> livrées</div>
+          </div>
+        </section>
+
+        <section class="panel" id="confirmer">
+          <div class="panel-head">
+            <h2>Demandes à confirmer</h2>
+            <span class="badge orange" th:text="${pendingOrders.size() + ' en attente'}">3 en attente</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>N°</th>
+                <th>Client</th>
+                <th>Objet</th>
+                <th>Trajet</th>
+                <th>Enlèvement</th>
+                <th>Poids</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="o : ${pendingOrders}">
+                <td class="order-id" th:text="${o.number()}">CMD-84F2A1</td>
+                <td th:text="${o.client()}">Marie Petit</td>
+                <td th:text="${o.objet()}">Colis</td>
+                <td style="font-size:12px" th:text="${o.pickupAddress() + ' → ' + o.deliveryAddress()}">A → B</td>
+                <td th:text="${#temporals.format(o.pickupDateTime(), 'dd/MM HH:mm')}">05/09 09:00</td>
+                <td th:text="${o.weight() + ' kg'}">2 kg</td>
+                <td>
+                  <form th:action="@{/app/entreprise/commandes/{id}/confirmer(id=${o.id()})}" method="post" style="display:inline">
+                    <button class="btn" type="submit">Confirmer ✓</button>
+                  </form>
+                  <form th:action="@{/app/entreprise/commandes/{id}/annuler(id=${o.id()})}" method="post" style="display:inline">
+                    <button class="btn light" type="submit" style="color:#c0392b">Refuser</button>
+                  </form>
+                </td>
+              </tr>
+              <tr th:if="${pendingOrders.empty}">
+                <td colspan="7" class="empty">Aucune demande en attente.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Affectation des livreurs</h2>
+            <span class="badge green" th:text="${availableDeliverers.size() + ' livreurs disponibles'}">4 dispo</span>
+          </div>
+          <div th:each="o : ${toAssignOrders}" class="card-list">
+            <div class="card-item">
+              <div>
+                <strong th:text="${o.number() + ' · ' + o.client()}">CMD · Marie</strong><br />
+                <small class="muted" th:text="${o.objet() + ' · ' + o.pickupAddress() + ' → ' + o.deliveryAddress()}">Objet</small>
+              </div>
+              <div>
+                <span th:if="${bidsByOrder[o.id()].size() == 0}" class="muted">En attente de proposition de prix…</span>
+                <div th:each="b : ${bidsByOrder[o.id()]}" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
+                  <span th:text="${b.deliverer().fullName() + ' propose ' + #numbers.formatDecimal(b.priceAr(), 0, 'COMMA', 0, 'POINT') + ' Ariary'}">Lucas · 15 000 Ariary</span>
+                  <form th:action="@{/app/entreprise/commandes/{id}/choisir(id=${o.id()})}" method="post" style="display:inline">
+                    <input type="hidden" name="bidId" th:value="${b.id()}" />
+                    <button class="btn" type="submit">Choisir</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div th:if="${toAssignOrders.empty}" class="empty">Aucune commande confirmée en attente d'affectation.</div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Livraisons en cours</h2>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>N°</th>
+                <th>Client</th>
+                <th>Livreur</th>
+                <th>Statut</th>
+                <th>Prix</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="o : ${activeOrders}">
+                <td class="order-id" th:text="${o.number()}">CMD-84F2A1</td>
+                <td th:text="${o.client()}">Marie Petit</td>
+                <td th:text="${o.deliverer() != null ? o.deliverer() : '-'}">Lucas Martin</td>
+                <td><span class="badge blue" th:text="${o.status()}">EN TRANSIT</span></td>
+                <td class="amount" th:text="${#numbers.formatDecimal(o.price(), 0, 'COMMA', 0, 'POINT') + ' Ariary'}">15 000 Ariary</td>
+                <td>
+                  <a class="btn light" th:href="@{/app/entreprise/suivi/{id}(id=${o.id()})}">Suivre</a>
+                </td>
+              </tr>
+              <tr th:if="${activeOrders.empty}">
+                <td colspan="6" class="empty">Aucune livraison en cours.</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
